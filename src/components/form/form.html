@@ -1,0 +1,58 @@
+@if (form) {
+  <mat-card class="form-wrapper">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      @for (field of formConfig(); track field.id) {
+        @switch (field.type) {
+          @case ('text') {
+            <div class="form-field">
+              <mat-form-field appearance="outline" class="form-field__input">
+                <mat-label>{{ field.label }}</mat-label>
+                <input matInput [formControlName]="field.id" type="text"/>
+                @if (field.id === 'name' && form.get(field.id)?.status === 'PENDING') {
+                  <span class="loading-indicator">⏳</span>
+                }
+              </mat-form-field>
+              @if (form.get(field.id)?.invalid && form.get(field.id)?.touched) {
+                @if (form.get(field.id)?.hasError('required')) {
+                  <mat-error class="error">Це поле обов'язкове</mat-error>
+                }
+                @if (form.get(field.id)?.hasError('nameTaken')) {
+                  <mat-error class="error">{{ form.get(field.id)?.getError('nameTaken') }}</mat-error>
+                }
+              }
+            </div>
+          }
+          @case ('checkbox') {
+            <div class="form-field form-field--checkbox">
+              <mat-checkbox [formControlName]="field.id">{{ field.label }}</mat-checkbox>
+              @if (form.get(field.id)?.invalid && form.get(field.id)?.touched) {
+                @if (form.get(field.id)?.hasError('required')) {
+                  <span class="error">Це поле обов'язкове</span>
+                }
+              }
+            </div>
+          }
+          @case ('custom-rating') {
+            <div class="form-field">
+              <label>{{ field.label }}</label>
+              <app-rating [formControlName]="field.id"></app-rating>
+              @if (form.get(field.id)?.invalid && form.get(field.id)?.touched) {
+                @if (form.get(field.id)?.hasError('required')) {
+                  <span class="error">Це поле обов'язкове</span>
+                }
+              }
+            </div>
+          }
+          @default {
+          }
+        }
+      }
+
+      <button matButton type="submit" [disabled]="form.invalid || form.pending">
+        Надіслати
+      </button>
+    </form>
+  </mat-card>
+} @else {
+   Something went wrong...
+}

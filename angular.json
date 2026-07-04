@@ -27,7 +27,8 @@
               {
                 "glob": "**/*",
                 "input": "public"
-              }
+              },
+              "src/config"
             ],
             "styles": [
               "src/styles.scss"
